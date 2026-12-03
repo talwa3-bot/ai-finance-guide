@@ -3,7 +3,9 @@ and cover new narration ("new", a single voice-over file) with photos.
 
 Everything here is local and free. The spec (JSON) lists segments in order:
   {"id": "A", "kind": "old", "text": "..."}                          -> cut from the avatar render
-  {"id": "B", "kind": "new", "text": "...", "photos": [...], "label": "..."}  -> VO over photos
+  {"id": "B", "kind": "new", "text": "...", "photos": [...], "label": "..."}  -> VO over shots
+  ("photos" may mix still images and short video clips such as Higgsfield B-roll; clips are
+   cropped to the frame, trimmed to their share of the sentence and muted)
 
   python -m remix.story content/intro/intro_en_long.json \
       --avatar avatar.mp4 --avatar-script content/scripts/intro.en.txt \
@@ -76,6 +78,22 @@ def photo_clip(photo: Path, dur: float, out: Path, zoom_in: bool = True) -> None
          "-crf", "18", out])
 
 
+VIDEO_EXT = {".mp4", ".mov", ".webm", ".mkv"}
+
+
+def video_clip(src: Path, dur: float, out: Path) -> None:
+    """B-roll video shot (e.g. a Higgsfield clip): cover-crop to the square, loop if
+    shorter than needed, trim to `dur`, drop its own audio (the narration carries the sound)."""
+    run(["ffmpeg", "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", src, "-t", f"{dur:.3f}",
+         "-vf", f"scale={SQ}:{SQ}:force_original_aspect_ratio=increase,crop={SQ}:{SQ},fps={FPS},"
+         f"setsar=1,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", out])
+
+
+def shot_clip(src: Path, dur: float, out: Path) -> None:
+    """Photo -> Ken Burns, video -> cropped/trimmed B-roll."""
+    (video_clip if src.suffix.lower() in VIDEO_EXT else photo_clip)(src, dur, out)
+
+
 def duration(p: Path) -> float:
     return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
                                  "csv=p=0", str(p)], capture_output=True, text=True).stdout)
@@ -145,7 +163,7 @@ def build(spec_path: str, avatar: str, avatar_script: str, vo: str, photos: str,
             sub = []
             for i, ph in enumerate(shots):
                 sp = work / f"{k:02d}_{seg['id']}_p{i}.mp4"
-                photo_clip(ph, each, sp)
+                shot_clip(ph, each, sp)
                 sub.append(sp)
             vid = work / f"{k:02d}_{seg['id']}_v.mp4"
             run(["ffmpeg", "-loglevel", "error", "-y", *sum((["-i", str(p)] for p in sub), []),

@@ -27,6 +27,9 @@ One project that unifies three open-source video engines behind one CLI and one 
   3. `python -m remix.reel avatar.mp4 script.txt --title ... [--name --role] --lang he --out reel.mp4`: brand background, logo, title, rounded frame, jump-cut zooms, word-by-word captions (script words aligned to whisper timings), progress bar, end card. Free, local.
   Budget $1.50 per video incl. tests and audio; keep spoken length <= ~26 s. Every spend goes in `content/costs.csv`.
   v1 (avatar_iii + remix/finish.py) is superseded; videos 01, 03-08 v1 renders are unusable.
+- `remix/story.py` - longer Reels from a JSON spec (see `content/intro/*.json`): "old" segments reuse already-rendered avatar sentences, "new" segments are ElevenLabs narration over shots. Shots may be photos (steady Ken Burns) or short video clips (cropped, looped/trimmed, muted). Crossfades (0.4 s) between shots and segments; audio is concatenated so sync holds. No punch-in zooms by default (Tal found them jumpy).
+- Higgsfield (subscription, Plus plan, ~1,000 credits on 2026-12-03) for B-roll: measured quotes for a 5 s 9:16 silent clip: seedance_2_5 720p = 35 credits, magi_2 1080p = 12.5 credits; one gpt_image_2_6 still = 0.75 credits. Generate silent clips (narration carries the audio), download, list them in a segment's "photos".
+- Explainer videos: narration-only (no avatar) is the cheapest format: ~$0.10-0.20 ElevenLabs per video plus any Higgsfield credits.
 - `cloud/modal_app.py` - Modal app. Image is generated from `registry.py` + `runner.install_steps` (one venv per engine, same as local setup). Volumes `remix-models`, `remix-outputs`. Functions: `run_job` (GPU per call), `download_models`, `ui` (web server, secret `remix-ui`).
 
 ## Commands
