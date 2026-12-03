@@ -62,6 +62,17 @@ def label_png(text: str, path: Path, rtl: bool) -> None:
 XF = 0.4   # crossfade length between shots and segments (seconds)
 
 
+def fit_clip(photo: Path, dur: float, out: Path) -> None:
+    """Whole image inside the square on the brand navy (for diagrams/infographics), slow zoom."""
+    frames = max(int(round(dur * FPS)), 1)
+    run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", photo, "-vf",
+         f"scale={SQ * 3}:{SQ * 3}:force_original_aspect_ratio=decrease:flags=lanczos,"
+         f"pad={SQ * 3}:{SQ * 3}:(ow-iw)/2:(oh-ih)/2:color=0x0B1A4A,"
+         f"zoompan=z='1+0.03*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={SQ}x{SQ}:fps={FPS},"
+         f"setsar=1,format=yuv420p", "-frames:v", frames, "-c:v", "libx264", "-preset", "veryfast",
+         "-crf", "18", out])
+
+
 def photo_clip(photo: Path, dur: float, out: Path, zoom_in: bool = True) -> None:
     """Ken Burns: cover-crop the photo to a square and zoom slowly and steadily.
 
@@ -91,6 +102,8 @@ def video_clip(src: Path, dur: float, out: Path) -> None:
 
 def shot_clip(src: Path, dur: float, out: Path) -> None:
     """Photo -> Ken Burns, video -> cropped/trimmed B-roll."""
+    if src.name.endswith(".fit"):          # "diagram.png.fit" in the spec -> whole image, no crop
+        return fit_clip(src.with_name(src.name[:-4]), dur, out)
     (video_clip if src.suffix.lower() in VIDEO_EXT else photo_clip)(src, dur, out)
 
 
@@ -128,7 +141,8 @@ def build(spec_path: str, avatar: str, avatar_script: str, vo: str, photos: str,
     work.mkdir(parents=True, exist_ok=True)
     pdir = Path(photos)
 
-    old_words = aligned_words(read_script(avatar_script), Path(avatar), lang)
+    has_old = any(s["kind"] == "old" for s in spec["segments"])
+    old_words = aligned_words(read_script(avatar_script), Path(avatar), lang) if has_old else []
     # the shared voice-over covers every "new" segment without its own "vo" file
     shared = [s for s in spec["segments"] if s["kind"] == "new" and not s.get("vo")]
     new_text = " ".join(s.get("spoken", s["text"]) for s in shared)
@@ -158,7 +172,11 @@ def build(spec_path: str, avatar: str, avatar_script: str, vo: str, photos: str,
             a, b = find_span(own_words.get(seg["id"], vo_words), seg.get("spoken", seg["text"]))
             a, b = max(a - 0.08, 0), b + 0.35
             dur = b - a
-            shots = [pdir / Path(p.replace("upload:", "")).name for p in seg["photos"]]
+            def resolve(p: str) -> Path:
+                rel = pdir / p.replace("upload:", "")
+                base = rel.with_name(rel.name[:-4]) if rel.name.endswith(".fit") else rel
+                return rel if base.exists() else pdir / Path(rel).name
+            shots = [resolve(p) for p in seg["photos"]]
             each = dur / len(shots)
             sub = []
             for i, ph in enumerate(shots):
@@ -202,8 +220,8 @@ def main(argv: list[str]) -> None:
     import argparse
     p = argparse.ArgumentParser(prog="remix.story")
     p.add_argument("spec")
-    p.add_argument("--avatar", required=True)
-    p.add_argument("--avatar-script", required=True)
+    p.add_argument("--avatar", help="avatar render (only needed when the spec has 'old' segments)")
+    p.add_argument("--avatar-script", help="script of the avatar render")
     p.add_argument("--vo", required=True)
     p.add_argument("--photos", required=True)
     p.add_argument("--out", required=True)

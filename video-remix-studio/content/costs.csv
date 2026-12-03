@@ -20,3 +20,6 @@ intro_en,voice-test,elevenlabs v4+v2,3 samples,30.6,0.0924,2026-11-23 11:00
 intro_en,audio-motto,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,11.4,0.0320,2026-11-23 11:20
 intro_he,audio-extension,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,76.2,0.1820,2026-11-23 11:40
 intro_en,audio-services,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,41.0,0.1253,2026-11-24 10:00
+hitl_en,audio-question,elevenlabs eleven_v3,Diego bzJeEp3MF2SS8KECamtH,3.0,0.0113,2026-12-03 21:40
+hitl_en,audio-narration,heygen tts heygen-voice-1-turbo-free,tal v 273c988ba7d7431399a2c153ca6e4b6e,39.7,0.0,2026-12-03 21:45
+hitl_en,broll,higgsfield gemini_omni_flash_1_2 x3 + nano_banana_pro x1,credits 35.75 (not USD),15.0,0.0,2026-12-03 21:40
