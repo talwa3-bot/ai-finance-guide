@@ -211,6 +211,14 @@ def build(spec_path: str, avatar: str, avatar_script: str, vo: str, photos: str,
          "-t", f"{sum(lengths):.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
          "-c:a", "aac", "-b:a", "192k", square])
 
+    # hold the last frame for the end card, so it never covers the last spoken line
+    tail = 2.8
+    padded = work / "square_tail.mp4"
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", square, "-vf",
+         f"tpad=stop_mode=clone:stop_duration={tail}", "-af", f"apad=pad_dur={tail}",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-c:a", "aac", "-b:a", "192k", padded])
+    square = padded
+
     script = " ".join(s["text"] for s in spec["segments"])
     return make_reel(str(square), script, spec["title"], lang, out, spec.get("cta"),
                      spec.get("name"), spec.get("role"))

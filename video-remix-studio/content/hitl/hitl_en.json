@@ -3,23 +3,75 @@
  "title": "Human in the loop",
  "cta": "Follow AI Finance",
  "segments": [
-  {"id": "Q", "kind": "new", "vo": "question.mp3", "label": "The big question",
-   "text": "Will AI replace finance people?", "photos": ["intro/photos/table-audience-view.webp"]},
-  {"id": "T1", "kind": "new", "text": "Everyone asks me that. My answer is no. And that's exactly why we work with something called human in the loop.",
-   "photos": ["intro/photos/tal-main-stage.webp"]},
-  {"id": "T2", "kind": "new", "label": "Human in the loop",
+  {
+   "id": "Q",
+   "kind": "new",
+   "vo": "question.mp3",
+   "label": "The big question",
+   "text": "Will AI replace finance people?",
+   "photos": [
+    "intro/photos/table-audience-view.webp"
+   ]
+  },
+  {
+   "id": "T1",
+   "kind": "new",
+   "text": "Everyone asks me that. My answer is no. And that's exactly why we work with something called human in the loop.",
+   "photos": [
+    "intro/photos/tal-main-stage.webp"
+   ]
+  },
+  {
+   "id": "T2",
+   "kind": "new",
+   "label": "Human in the loop",
    "text": "Human in the loop means AI does the heavy lifting, and a person stays in control at every critical step.",
-   "photos": ["hitl/loop_diagram.png.fit"]},
-  {"id": "T3", "kind": "new", "label": "AI: the heavy lifting",
-   "text": "AI pulls the data, matches the balances, and drafts the variance explanations.", "photos": ["hitl/clip_dashboard.mp4"]},
-  {"id": "T4", "kind": "new", "label": "You: judgment and sign-off",
-   "text": "You check the numbers, apply your professional judgment, and sign off.", "photos": ["hitl/clip_approve.mp4"]},
-  {"id": "T5", "kind": "new", "label": "Less grunt work",
+   "photos": [
+    "hitl/loop_diagram.png.fit"
+   ]
+  },
+  {
+   "id": "T3",
+   "kind": "new",
+   "label": "AI: the heavy lifting",
+   "text": "AI pulls the data, matches the balances, and drafts the variance explanations.",
+   "photos": [
+    "hitl/clip_dashboard.mp4"
+   ]
+  },
+  {
+   "id": "T4",
+   "kind": "new",
+   "label": "You: judgment and sign-off",
+   "text": "You check the numbers, apply your professional judgment, and sign off.",
+   "photos": [
+    "hitl/clip_approve.mp4"
+   ]
+  },
+  {
+   "id": "T5",
+   "kind": "new",
+   "label": "Less grunt work",
    "text": "The machine doesn't replace you. It pushes you forward: less grunt work, more analysis, better decisions.",
-   "photos": ["intro/photos/hands-on-room.webp", "intro/photos/table-practice.webp"]},
-  {"id": "T6", "kind": "new", "label": "Together with AI",
-   "text": "That's how we build a new, richer world of finance. Together with AI, not instead of people.", "photos": ["hitl/clip_team.mp4"]},
-  {"id": "T7", "kind": "new", "label": "With a smile",
-   "text": "Human in the loop. And all of it with a smile. Follow AI Finance.", "photos": ["intro/photos/9c0c4b14-image.jpg"]}
+   "photos": [
+    "intro/photos/hands-on-room.webp",
+    "intro/photos/table-practice.webp"
+   ]
+  },
+  {
+   "id": "T6",
+   "kind": "new",
+   "label": "Together with AI",
+   "text": "That's how we build a new, richer world of finance. Together with AI, not instead of people.",
+   "photos": [
+    "hitl/clip_team.mp4"
+   ]
+  },
+  {
+   "id": "T7",
+   "kind": "old",
+   "label": "With a smile",
+   "text": "Human in the loop. And all of it with a smile. Follow AI Finance."
+  }
  ]
 }
