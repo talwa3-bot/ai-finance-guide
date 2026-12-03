@@ -25,6 +25,12 @@ CONTENT = ROOT / "content"
 
 
 def main(argv: list[str] | None = None) -> None:
+    # Media commands stay usable without installing GPU/Gradio dependencies.
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "media":
+        from .media import main as media_main
+        media_main(args[1:])
+        return
     p = argparse.ArgumentParser(prog="remix", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--dry-run", action="store_true", help="print commands without running them")
@@ -201,3 +207,4 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -200,7 +200,7 @@ def render_caption(words: list[str], active: int, rtl: bool, path: Path) -> None
     """
     from PIL import ImageFont
     font = ImageFont.truetype(str(CAP_FONT), CAP_SIZE)
-    direction = "rtl" if rtl else "ltr"
+    direction = "rtl" if rtl else None
     text = " ".join(words)
     img = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -253,7 +253,10 @@ def probe_duration(p: Path) -> float:
 
 def make_reel(avatar: str, script: str, title: str, lang: str, out: str,
               cta: str | None = None, name: str | None = None, role: str | None = None,
-              punch: bool = False) -> Path:
+              punch: bool = False, design: str = "auto") -> Path:
+    if design != "blue":
+        from .design import finish
+        return finish(avatar, script, title, lang, out, design, cta, name, role)
     src, dest = Path(avatar).resolve(), Path(out).resolve()
     assets = brand_assets()
     dur = probe_duration(src)
@@ -321,9 +324,11 @@ def main(argv: list[str]) -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--name", help="lower-third name, shown for the first seconds")
     p.add_argument("--role", help="lower-third role line under the name")
+    p.add_argument("--design", default="auto", choices=["auto", "cinematic", "editorial", "minimal", "blue"])
     a = p.parse_args(argv)
-    make_reel(a.avatar, read_script(a.script), a.title, a.lang, a.out, a.cta, a.name, a.role)
+    make_reel(a.avatar, read_script(a.script), a.title, a.lang, a.out, a.cta, a.name, a.role, design=a.design)
 
 
 if __name__ == "__main__":
     main(sys.argv[1:])
+

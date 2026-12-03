@@ -1,5 +1,23 @@
 # Video Remix Studio - context for Claude Code
 
+## Media routing and visual design (December 2026)
+
+- `remix/media.py`: stdlib REST adapters for Gemini Omni Interactions and Higgsfield
+  Seedance 2.0 text-to-video; scene routing, dry runs, persisted jobs, story attachment.
+  `python -m remix media plan|generate|attach`. Generation is dry by default;
+  `--execute` is billable. No hardcoded current prices or live quality benchmarks.
+- Higgsfield `transport=mcp` is an explicit assistant handoff through the connected
+  ChatGPT tools, not a standalone API call. Subscription and API billing differ.
+  Discover live models/quotes through the tools before a connected generation.
+- `remix/design.py`: cinematic/editorial/minimal layouts; default `auto` varies by
+  title. `blue` explicitly retains the old layout. New layouts append 2.8 seconds
+  of logo outro after all speech. Never impose the blue frame on every video.
+- `remix.story` reads `design` from its spec; `remix.reel` accepts `--design`.
+  Local Hebrew rendering requires Pillow with libraqm. See `docs/media-production.md`.
+- Resume with the same job directory. Google ambiguous POST outcomes are not retried;
+  Higgsfield submissions retain their idempotency key and status URL. Tests mock API
+  responses; no paid generation or live-account verification has been performed.
+
 ## What this is
 One project that unifies three open-source video engines behind one CLI and one Gradio UI:
 - **VACE** (`ali-vilab/VACE`): edit existing videos (V2V, masked V2V, swap/reference anything).
@@ -65,3 +83,4 @@ NVIDIA GPU (1.3B ~8-12GB VRAM; 14B needs much more), git, uv, ffmpeg recommended
 - Job queue + history page in the UI.
 - Cloud GPU runner: done on Modal (Nov 2026). Not yet run on a real GPU; first `modal deploy` will show whether every install step builds (VACE annotator git deps, flash_attn wheel).
 - Optional: WanGP in the cloud (needs CUDA 13 driver), job history page.
+

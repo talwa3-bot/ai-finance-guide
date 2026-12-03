@@ -1,0 +1,5 @@
+# Local Reel/story rendering; REST connectors themselves use only Python stdlib.
+Pillow>=10
+numpy>=1.26
+faster-whisper>=1.1
+# Install ffmpeg separately. Hebrew requires a Pillow build with libraqm.
