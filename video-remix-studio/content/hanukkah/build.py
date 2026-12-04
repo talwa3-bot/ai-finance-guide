@@ -5,7 +5,7 @@ slow push-in, quieter music, then the Tal & Roei ending and the logo card.
 python3 build.py narration.mp3 out.mp4 [avatars.json]
 avatars.json: [{"file": "av1.mp4", "start": 3.2}, ...]  start = narration time (s)
 """
-import json, subprocess, sys, os
+import json, re, subprocess, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 P = lambda f: os.path.join(HERE, f)
 LEAD = 1.0          # music alone before the voice starts
@@ -70,7 +70,7 @@ def caption_track(vo, total):
         e = LEAD + (chunks[i + 1][0][1] if i + 1 < len(chunks) else ch[-1][2] + 0.4)
         if s > t + 0.01:
             lines += [f"file '{blank}'", f"duration {s - t:.3f}"]
-        f = P(f"_tmp/cap_{i:03d}.png"); caption_png(" ".join(x[0] for x in ch), f)
+        f = P(f"_tmp/cap_{i:03d}.png"); caption_png(re.sub(r"[.,!?:;]", "", " ".join(x[0] for x in ch)), f)
         lines += [f"file '{f}'", f"duration {e - s:.3f}"]; t = e
     lines += [f"file '{blank}'", f"duration {max(total - t, 0.1):.3f}", f"file '{blank}'"]
     lst = P("_tmp/captions.ffconcat"); open(lst, "w").write("\n".join(lines) + "\n")
