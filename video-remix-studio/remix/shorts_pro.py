@@ -27,6 +27,22 @@ RED = (226, 76, 76)
 GREEN = (72, 190, 120)
 
 
+_HEB = re.compile(r"[\u0590-\u05FF]")
+
+
+def _dr(text):
+    return "rtl" if _HEB.search(text) else None
+
+
+def T(d, xy, text, **kw):
+    """draw text with RTL direction for Hebrew (raqm)"""
+    d.text(xy, text, direction=_dr(text), **kw)
+
+
+def TL(d, text, f):
+    return d.textlength(text, font=f, direction=_dr(text))
+
+
 def _find(words, trig, after=0.0):
     for w, s, e in words:
         if s >= after and trig.lower() in w.lower():
@@ -97,9 +113,13 @@ def _email(layer, t, s0, words, sc):
 def _checklist(layer, t, s0, words, sc):
     d = ImageDraw.Draw(layer)
     k = _ease((t - s0) / 0.5)
-    d.text((W // 2, 430), sc.get("title", ""), font=_font(64), anchor="mm", fill=GOLD + (int(255 * k),))
+    T(d, (W // 2, 430), sc.get("title", ""), font=_font(64), anchor="mm", fill=GOLD + (int(255 * k),))
+    n = len(sc["items"]); gap = min(230, 860 // n); bh = min(180, gap - 36)
+    rtl = bool(_HEB.search(sc.get("title", "") + "".join(i[0] for i in sc["items"])))
     prev = s0
-    for i, (label, trig) in enumerate(sc["items"]):
+    for i, it in enumerate(sc["items"]):
+        label, trig = it[0], it[1]
+        bad = len(it) > 2 and it[2] == "bad"
         ts = _find(words, trig, prev)
         if ts is None:
             continue
@@ -107,13 +127,66 @@ def _checklist(layer, t, s0, words, sc):
         if t < ts - 0.15:
             continue
         ki = _ease((t - ts + 0.15) / 0.45)
-        y = 600 + i * 230
-        x = int(90 + (1 - ki) * 60)
-        d.rounded_rectangle((x, y, x + 900, y + 180), 32, fill=(255, 255, 255, int(30 * ki)),
-                            outline=GOLD + (int(255 * ki),), width=4)
-        d.ellipse((x + 40, y + 50, x + 120, y + 130), fill=GREEN + (int(255 * ki),))
-        d.line([(x + 60, y + 92), (x + 76, y + 110), (x + 104, y + 72)], fill=(255, 255, 255, int(255 * ki)), width=9)
-        d.text((x + 160, y + 90), label, font=_font(52), anchor="lm", fill=WHITE + (int(255 * ki),))
+        al = int(255 * ki)
+        y = 560 + i * gap
+        x = int(90 + (1 - ki) * (-60 if rtl else 60))
+        col = RED if bad else GREEN
+        d.rounded_rectangle((x, y, x + 900, y + bh), 32, fill=(255, 255, 255, int(30 * ki)),
+                            outline=(RED if bad else GOLD) + (al,), width=4)
+        cx = x + 900 - 80 if rtl else x + 80
+        cy = y + bh // 2
+        d.ellipse((cx - 40, cy - 40, cx + 40, cy + 40), fill=col + (al,))
+        if bad:
+            d.line([(cx - 16, cy - 16), (cx + 16, cy + 16)], fill=(255, 255, 255, al), width=9)
+            d.line([(cx - 16, cy + 16), (cx + 16, cy - 16)], fill=(255, 255, 255, al), width=9)
+        else:
+            d.line([(cx - 20, cy + 2), (cx - 4, cy + 20), (cx + 24, cy - 20)], fill=(255, 255, 255, al), width=9)
+        fs = 52
+        while TL(d, label, _font(fs)) > 700 and fs > 34:
+            fs -= 2
+        if rtl:
+            T(d, (x + 900 - 150, cy), label, font=_font(fs), anchor="rm", fill=WHITE + (al,))
+        else:
+            T(d, (x + 160, cy), label, font=_font(fs), anchor="lm", fill=WHITE + (al,))
+
+
+def _chat(layer, t, s0, words, sc):
+    """Chat window: messages stack up; at the reveal word the oldest ones fade out of the window."""
+    d = ImageDraw.Draw(layer)
+    k = _ease((t - s0) / 0.4)
+    x0, y0, w, h = 90, 330, 900, 1060
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), 40, fill=(12, 26, 62, int(235 * k)), outline=GOLD + (int(200 * k),), width=4)
+    T(d, (x0 + w // 2, y0 + 60), sc.get("title", ""), font=_font(44), anchor="mm", fill=GOLD + (int(255 * k),))
+    msgs = sc["messages"]
+    rev = _find(words, sc.get("reveal", ""), s0) if sc.get("reveal") else None
+    end = rev or _find(words, sc["to"], s0) or (s0 + 10)
+    late = sc.get("after_reveal", 0)          # last messages appear only after the old ones are gone
+    step = max(0.5, (end - s0) / (len(msgs) - late + 0.5))
+    gone = sc.get("forget", 2)
+    y = y0 + 140
+    for i, (text, side) in enumerate(msgs):
+        ti = s0 + 0.3 + i * step
+        if rev is not None and i >= len(msgs) - late:
+            ti = rev + 1.0 + (i - (len(msgs) - late)) * 0.8
+        if t < ti:
+            break
+        a = _ease((t - ti) / 0.35)
+        if rev is not None and t >= rev and i < gone:
+            a *= max(0.0, 1 - (t - rev) / 0.8)
+            if a <= 0.02:
+                y += 124 * max(0.0, 1 - (t - rev - 0.8) / 0.5)
+                continue
+        f = _font(40)
+        tw = min(TL(d, text, f), 640)
+        bw = tw + 60
+        bx = x0 + w - 50 - bw if side == "me" else x0 + 50
+        fill = (232, 181, 74, int(255 * a)) if side == "me" else (255, 255, 255, int(235 * a))
+        d.rounded_rectangle((bx, y, bx + bw, y + 96), 30, fill=fill)
+        T(d, (bx + bw / 2, y + 48), text, font=f, anchor="mm", fill=(15, 25, 50, int(255 * a)))
+        y += 124
+    if rev is not None and t >= rev:
+        a = _ease((t - rev) / 0.5)
+        T(d, (x0 + w // 2, y0 + h - 70), sc.get("forget_label", ""), font=_font(46), anchor="mm", fill=RED + (int(255 * a),))
 
 
 def _chips(layer, t, ts, heads):
@@ -127,15 +200,15 @@ def _chips(layer, t, ts, heads):
     for j, h in enumerate(reversed(done[-4:-1])):
         y = 760 - (j + 1) * 130
         f = _font(44)
-        tw = d.textlength(h[0], font=f)
+        tw = TL(d, h[0], f)
         d.rounded_rectangle((W / 2 - tw / 2 - 30, y - 42, W / 2 + tw / 2 + 30, y + 42), 42,
                             outline=GOLD + (150 - j * 40,), width=3)
-        d.text((W // 2, y), h[0], font=f, anchor="mm", fill=(255, 255, 255, 180 - j * 45))
+        T(d, (W // 2, y), h[0], font=f, anchor="mm", fill=(255, 255, 255, 180 - j * 45))
     f = _font(int(60 + 16 * k))
-    tw = d.textlength(cur[0], font=f)
+    tw = TL(d, cur[0], f)
     y = 900
     d.rounded_rectangle((W / 2 - tw / 2 - 44, y - 70, W / 2 + tw / 2 + 44, y + 70), 70, fill=GOLD + (int(255 * k),))
-    d.text((W // 2, y), cur[0], font=f, anchor="mm", fill=NAVY1)
+    T(d, (W // 2, y), cur[0], font=f, anchor="mm", fill=NAVY1)
 
 
 def _caption(img, t, words):
@@ -160,22 +233,27 @@ def _caption(img, t, words):
     fs = 68
     while True:
         f = _font(fs)
-        tot = sum(d.textlength(re.sub(r"[.,!?:;'\"]", "", w[0]), font=f) for w in chunk) + d.textlength(" ", font=f) * (len(chunk) - 1)
+        tot = sum(TL(d, re.sub(r"[.,!?:;'\"]", "", w[0]), f) for w in chunk) + d.textlength(" ", font=f) * (len(chunk) - 1)
         if tot <= W - 160 or fs <= 44:
             break
         fs -= 4
     clean = [re.sub(r"[.,!?:;'\"]", "", w[0]) for w in chunk]
     sp = d.textlength(" ", font=f)
-    widths = [d.textlength(c, font=f) for c in clean]
+    widths = [TL(d, c, f) for c in clean]
     total = sum(widths) + sp * (len(clean) - 1)
     pad = 36
     d.rounded_rectangle((W / 2 - total / 2 - pad, CAP_Y - 70, W / 2 + total / 2 + pad, CAP_Y + 70), 36,
                         fill=(5, 14, 38, 235))
-    x = W / 2 - total / 2
+    rtl = any(_HEB.search(c) for c in clean)
+    x = W / 2 + total / 2 if rtl else W / 2 - total / 2
     for j, c in enumerate(clean):
         col = GOLD if st + j == i else WHITE
-        d.text((x, CAP_Y), c, font=f, anchor="lm", fill=col)
-        x += widths[j] + sp
+        if rtl:
+            T(d, (x, CAP_Y), c, font=f, anchor="rm", fill=col)
+            x -= widths[j] + sp
+        else:
+            d.text((x, CAP_Y), c, font=f, anchor="lm", fill=col)
+            x += widths[j] + sp
 
 
 def render(spec, words, total, pipe, av_windows):
@@ -212,10 +290,9 @@ def render(spec, words, total, pipe, av_windows):
             half = int(270 * k)
             d.line([(W // 2 - half, y0), (W // 2 + half, y0)], fill=GOLD, width=5)
             fs = 66
-            while d.textlength(cta, font=_font(fs)) > W - 140:
+            while TL(d, cta, _font(fs)) > W - 140:
                 fs -= 2
-            d.text((W // 2, y0 + 90), cta, font=_font(fs), anchor="mm", fill=GOLD + (int(255 * k),),
-                   direction="rtl" if spec["lang"] == "he" else None)
+            T(d, (W // 2, y0 + 90), cta, font=_font(fs), anchor="mm", fill=GOLD + (int(255 * k),))
             img.alpha_composite(lay)
             pipe.write(img.convert("RGB").tobytes()); continue
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -223,12 +300,19 @@ def render(spec, words, total, pipe, av_windows):
         in_hero = any(a0 - 0.15 <= t <= a1 + 0.15 for a0, a1 in av_windows)
         if in_hero:
             d.rounded_rectangle((hx - 12, hy - 12, hx + size + 12, hy + size + 12), 56, outline=GOLD, width=8)
-            d.text((hx + 40, hy + size + 60), spec.get("name", "Tal Wallenstein, CPA"), font=_font(46), fill=WHITE)
-            d.text((hx + 40, hy + size + 120), spec.get("role", "Co-founder, AI Finance"), font=_font(38), fill=GOLD)
+            nm, rl = spec.get("name", "Tal Wallenstein, CPA"), spec.get("role", "Co-founder, AI Finance")
+            if spec["lang"] == "he":
+                T(d, (hx + size - 40, hy + size + 60), nm, font=_font(46), anchor="ra", fill=WHITE)
+                T(d, (hx + size - 40, hy + size + 120), rl, font=_font(38), anchor="ra", fill=GOLD)
+            else:
+                d.text((hx + 40, hy + size + 60), nm, font=_font(46), fill=WHITE)
+                d.text((hx + 40, hy + size + 120), rl, font=_font(38), fill=GOLD)
         else:
             sc = next((s for s in scenes if s[0] <= ts <= s[1]), None)
             if sc and sc[2]["type"] == "email":
                 _email(lay, ts, sc[0], words, sc[2])
+            elif sc and sc[2]["type"] == "chat":
+                _chat(lay, ts, sc[0], words, sc[2])
             elif sc and sc[2]["type"] == "checklist":
                 _checklist(lay, ts, sc[0], words, sc[2])
             else:
