@@ -22,6 +22,8 @@
 - Tal's voice = ElevenLabs "Tal Wallenstein new version" (voice_id QnhIuM0YZgN8JJAlhzz8), model eleven_v3, via the ElevenLabs connector. Use it by default for every narration; HeyGen TTS (stutters in Hebrew) and older clones are superseded.
 - Always pass text through `python -m remix.pronounce spoken <script> --engine elevenlabs` (lexicon: AI Finance, webinar, Valenshten, סְבַב, meetup) and verify with `python -m remix.pronounce check`. Tal's ear is the final test.
 - ElevenLabs returns per-word timings: use them for captions.
+- ENGLISH (Tal, 2026-12-04): the ElevenLabs clone sounds robotic / Indian-accented in English. Use Tal's HeyGen voice 'tal v' (273c988ba7d7431399a2c153ca6e4b6e): audio-only via POST /v3/models/audio/tts {model heygen-voice-1-turbo, voice_id, text, language en} -> data.audio_url (costs ~nothing), avatar inserts via audio_asset_id. Tal: "this sounds like me".
+- Premium short design: `python -m remix.shorts_pro spec.json` (large framed avatar, story scenes email/checklist, word-highlight captions, animated bg). Tal rejected the flat chip designs as "generic".
 
 ## What this is
 One project that unifies three open-source video engines behind one CLI and one Gradio UI:
