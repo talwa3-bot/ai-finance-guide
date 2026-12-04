@@ -21,7 +21,7 @@ LEXICON = {
         "מיט אפ": "meetup",
         "וובינרים": "webinars",
         "וובינר": "webinar",
-        "סבב": "סֶבֶב",
+        "סבב": "סְבַב",
         "ההרצאות": "הַהַרְצָאוֹת",
         "איי איי": "AI",
         "ולנשטין": "Valenshten",   # Tal chose this (Latin spelling reads best in eleven_v3)
