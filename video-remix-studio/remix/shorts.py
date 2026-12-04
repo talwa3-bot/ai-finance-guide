@@ -96,12 +96,21 @@ def render_frames(spec, words, total, pipe, av_windows=()):
     bg = _background()
     logo_s, logo_big = _logo(300), _logo(780)
     speech_end = LEAD + words[-1][2] + 0.4
+    cta = spec.get("cta") or ("הצטרפו לקהילת AI Finance" if lang == "he" else "Join the AI Finance community")
     for n in range(int(total * FPS)):
         t = n / FPS
         ts = t - LEAD
         if t >= speech_end:                       # outro card
             img = bg.copy()
-            img.paste(logo_big, ((W - logo_big.width) // 2, (H - logo_big.height) // 2), logo_big)
+            img.paste(logo_big, ((W - logo_big.width) // 2, (H - logo_big.height) // 2 - 80), logo_big)
+            od = ImageDraw.Draw(img)
+            cy0 = (H + logo_big.height) // 2 + 10
+            od.line([(W // 2 - 260, cy0), (W // 2 + 260, cy0)], fill=GOLD, width=5)
+            fs = 70
+            while od.textlength(cta, font=_font(fs)) > W - 120:
+                fs -= 2
+            od.text((W // 2, cy0 + 90), cta, font=_font(fs), anchor="mm", fill=GOLD,
+                    direction="rtl" if lang == "he" else None)
             pipe.write(img.tobytes()); continue
         img = bg.copy().convert("RGBA")
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
@@ -128,9 +137,11 @@ def render_frames(spec, words, total, pipe, av_windows=()):
             layer.paste(logo_s, (cx - 150, cy - logo_s.height // 2), logo_s)
         if design == "headline_wall":
             layer.paste(logo_s, ((W - 300) // 2, 110), logo_s)
-        elif spec.get("title"):
+        else:
+            layer.paste(logo_s, ((W - 300) // 2, 90), logo_s)
+        if design != "headline_wall" and spec.get("title"):
             f = _font(66)
-            d.text((W // 2, 300), spec["title"], font=f, anchor="mm", fill=GOLD,
+            d.text((W // 2, 320), spec["title"], font=f, anchor="mm", fill=GOLD,
                    direction="rtl" if lang == "he" else None)
         # avatar windows: dark disc + gold ring under the avatar circle (overlaid later by ffmpeg)
         for (a0, a1) in av_windows:
@@ -156,7 +167,8 @@ def build(spec):
     else:
         words = aligned_words(open(script, encoding="utf-8").read(), audio, spec["lang"])
         json.dump(words, open(wj, "w", encoding="utf-8"), ensure_ascii=False)
-    total = LEAD + _dur(audio) + 0.4 + OUTRO
+    tag = base / spec["tag"] if spec.get("tag") else None
+    total = LEAD + _dur(audio) + 0.4 + max(OUTRO, (_dur(tag) + 1.2) if tag else 0)
     silent = work / "bg.mp4"
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
@@ -177,7 +189,13 @@ def build(spec):
         last = f"o{k}"
     ins += ["-i", str(audio)]
     ai = len(spec.get("avatars", [])) + 1
-    fc += f"[{ai}:a]adelay={int(LEAD * 1000)}|{int(LEAD * 1000)},apad[a]"
+    if tag:
+        ins += ["-i", str(tag)]
+        te = int((LEAD + words[-1][2] + 0.7) * 1000)
+        fc += (f"[{ai}:a]adelay={int(LEAD * 1000)}|{int(LEAD * 1000)}[n];[{ai + 1}:a]adelay={te}|{te}[g];"
+               f"[n][g]amix=inputs=2:normalize=0,apad[a]")
+    else:
+        fc += f"[{ai}:a]adelay={int(LEAD * 1000)}|{int(LEAD * 1000)},apad[a]"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", fc,
                     "-map", f"[{last}]", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium",
                     "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], check=True)
