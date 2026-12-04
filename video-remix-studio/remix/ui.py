@@ -72,7 +72,38 @@ def stop_wangp():
 
 def build() -> gr.Blocks:
     with gr.Blocks(title="Video Remix Studio", css=CSS) as app:
-        gr.Markdown("# סטודיו לשחזור ועריכת סרטונים\nשלושה מנועים פתוחים בממשק אחד.")
+        gr.Markdown("# סטודיו ליצירת ועריכת סרטונים\nבחירת כלים לפי סצנה, עריכה ועיצוב עם סיום לוגו.")
+
+        with gr.Tab("היגספילד וג׳ימיני"):
+            gr.Markdown("תוכנית לפי סצנות בוחרת בין חומר קיים, אווטאר, היגספילד וג׳ימיני אומני. "
+                        "אפשר לשנות provider בכל סצנה. יצירה דרך API מחויבת בנפרד מהמנוי. "
+                        "מסלול היגספילד דרך המנוי מפיק הוראות להמשך בצ׳אט המחובר.")
+            brief = gr.Textbox(label="תיאור הסצנות (JSON)", lines=10,
+                               value='{"title":"הסרטון הבא", "higgsfield_transport":"mcp", "scenes":[{"id":"intro","kind":"broll","prompt":"A calm modern finance office","duration":5}]}')
+            plan_button = gr.Button("תכנון ובחירת כלים ללא חיוב", variant="primary")
+            media_plan = gr.JSON(label="תוכנית הסרטון והסיבות לבחירה")
+            gr.Markdown("לכל סרטון אפשר לבחור cinematic, editorial או minimal. "
+                        "auto בוחר לפי כותרת הסרטון. כולם מסתיימים בלוגו; blue שומר על העיצוב הישן.")
+            scene_id = gr.Textbox(label="מזהה הסצנה ליצירה")
+            api_go = gr.Button("יצירת הסצנה דרך API בתשלום")
+            media_status = gr.JSON(label="מצב יצירה")
+            media_video = gr.Video(label="קליפ לשילוב בסרטון")
+            def make_plan(raw):
+                import json
+                from .media import plan
+                return plan(json.loads(raw))
+            def create_scene(data, sid):
+                import hashlib
+                import json
+                from .media import generate
+                scene = next(s for s in data["scenes"] if s["id"] == sid)
+                # Repeated clicks recover the same scene instead of buying it twice.
+                key = hashlib.sha256(json.dumps(scene, sort_keys=True).encode()).hexdigest()
+                directory = OUTPUTS_DIR / "media" / key
+                result = generate(scene, directory, execute=True)
+                return result, result.get("asset")
+            plan_button.click(make_plan, brief, media_plan)
+            api_go.click(create_scene, [media_plan, scene_id], [media_status, media_video])
 
         with gr.Tab("עריכת סרטון קיים"):
             gr.Markdown("מעלים סרטון, בוחרים סוג עיבוד, וכותבים מה צריך לראות בגרסה החדשה. "
@@ -135,3 +166,4 @@ def launch(port: int = 7870, share: bool = False, host: str = "127.0.0.1") -> No
     OUTPUTS_DIR.mkdir(exist_ok=True)
     build().queue().launch(server_name=host, server_port=port, share=share, auth=auth,
                            allowed_paths=[str(OUTPUTS_DIR)])
+

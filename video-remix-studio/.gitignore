@@ -4,5 +4,9 @@ outputs/
 __pycache__/
 *.pyc
 .venv/
+.env
+.env.*
+!.env.example
 # Third-party captions are source material only; keep them out of git.
 content/sources/
+
