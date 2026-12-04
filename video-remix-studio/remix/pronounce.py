@@ -24,7 +24,7 @@ LEXICON = {
         "סבב": "סֶבֶב",
         "ההרצאות": "הַהַרְצָאוֹת",
         "איי איי": "AI",
-        "ולנשטין": "וָלֶנְשְׁטֵין",   # Tal: tsere under ט, one yod, German-like
+        "ולנשטין": "Valenshten",   # Tal chose this (Latin spelling reads best in eleven_v3)
     },
     "heygen": {
         "AI Finance": "איי איי פייננס",
