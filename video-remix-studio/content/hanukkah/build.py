@@ -16,14 +16,18 @@ END_CARD = 2.8      # logo card
 CHAG = "chag_el.mp3"  # Tal saying "חג שמח" over the ending
 AV = 300            # avatar circle diameter (px)
 
-# Mild grades only: the clip's own Hebrew text must stay readable and on-brand.
+# One look per section: a clear color grade plus a light design layer on the original clip.
+# The clip's Hebrew title stays readable (no hue rotation on the text area, push-in <= 4%).
 GRADES = [
-    "eq=saturation=1.0",                                                     # original
-    "colorbalance=rh=0.06:gh=0.02:bh=-0.06,eq=saturation=1.12:contrast=1.03",  # warm candle gold
-    "colorbalance=bs=0.06:gs=0.02:rs=-0.04,eq=saturation=1.08",               # cool teal night
-    "eq=saturation=1.22:contrast=1.06:brightness=0.01",                     # vivid
-    "colorbalance=rm=0.05:bm=-0.03,eq=saturation=0.95:gamma=1.04",           # soft warm
+    "eq=saturation=1.0",                                                                  # original
+    "colorbalance=rh=0.14:gh=0.05:bh=-0.14:rm=0.06,eq=saturation=1.25:contrast=1.05,vignette=PI/5",  # candle gold
+    "colorbalance=bs=0.14:gs=0.06:rs=-0.10,eq=saturation=1.2,drawbox=x=18:y=18:w=iw-36:h=ih-36:color=0xE8B54A@0.85:t=3",  # teal night + gold frame
+    "colorbalance=rs=0.10:bs=0.12:gs=-0.06,eq=saturation=1.3:contrast=1.06",             # violet festive
+    "eq=saturation=1.35:contrast=1.08:brightness=0.02,vignette=PI/4",                       # vivid spotlight
+    "colorbalance=gs=0.08:bs=0.04:rs=-0.06,eq=saturation=1.15,drawbox=x=0:y=ih-8:w=iw:h=8:color=0xE8B54A@0.9:t=fill",  # emerald + gold bar
+    "colorbalance=rh=0.10:bh=-0.08,eq=saturation=1.1:gamma=1.05,vignette=PI/5",            # warm glow
 ]
+AIF_TIMES = [40.3, 99.4, 126.0]   # narration seconds where "AI Finance" / "AI" is said -> logo badge
 
 
 def dur(f):
@@ -42,9 +46,11 @@ CAP_FONT = os.path.join(HERE, "..", "brand", "AIFinanceSans-Bold.ttf")
 def caption_png(text, path):
     """One caption line, white with a dark outline; Pillow+raqm handles RTL and mixed English."""
     from PIL import Image, ImageDraw, ImageFont
-    f = ImageFont.truetype(CAP_FONT, 46)
+    brand = "AI" in text   # emphasize AI Finance: gold, larger
+    f = ImageFont.truetype(CAP_FONT, 56 if brand else 46)
     img = Image.new("RGBA", (860, 90), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    d.text((430, 45), text, font=f, anchor="mm", direction="rtl", fill="white", stroke_width=5, stroke_fill=(10, 20, 50))
+    d.text((430, 45), text, font=f, anchor="mm", direction="rtl", fill=(255, 205, 70) if brand else "white",
+           stroke_width=5, stroke_fill=(10, 20, 50))
     img.save(path)
 
 
@@ -144,6 +150,28 @@ def main(vo, out, avatars_json=None):
              "[1:v]format=rgba[c];[0:v][c]overlay=x=(W-860)/2-90:y=H-178:eof_action=pass[o]",
              "-map", "[o]", "-t", f"{body:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", vc])
         v = vc
+
+    # 2c. AI Finance logo badge pops in (top left) whenever the name is said.
+    badge = P("_tmp/badge.png")
+    from PIL import Image, ImageDraw
+    lg = Image.open(os.path.join(HERE, "..", "brand", "logo.png")).convert("RGBA").resize((300, 87))
+    b = Image.new("RGBA", (312, 99), (0, 0, 0, 0)); ImageDraw.Draw(b).rounded_rectangle((0, 0, 311, 98), 18, fill=(232, 181, 74, 255))
+    m = Image.new("L", lg.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 299, 86), 14, fill=255)
+    b.paste(lg, (6, 6), m); b.save(badge)
+    ins, fc, last = ["-i", v], "", "0:v"
+    for k, t0 in enumerate(AIF_TIMES):
+        st = LEAD + t0
+        if st > body - 1:
+            continue
+        ins += ["-loop", "1", "-t", "3", "-i", badge]; idx = ins.count("-i") - 1
+        fc += (f"[{idx}:v]format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=2.6:d=0.4:alpha=1,"
+               f"setpts=PTS-STARTPTS+{st:.3f}/TB[b{k}];[{last}][b{k}]overlay=x=34:y=118:eof_action=pass[g{k}];")
+        last = f"g{k}"
+    if fc:
+        vb = P("_tmp/base_badge.mp4")
+        run([*ins, "-filter_complex", fc.rstrip(";"), "-map", f"[{last}]", "-t", f"{body:.3f}",
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", vb])
+        v = vb
 
     # 3. Ending: Tal & Roei clip (with "חג שמח") then the logo card, crossfaded.
     endv = P("_tmp/end.mp4")
