@@ -18,6 +18,11 @@
   Higgsfield submissions retain their idempotency key and status URL. Tests mock API
   responses; no paid generation or live-account verification has been performed.
 
+## Default narration voice (Tal's instruction, 2026-12-04)
+- Tal's voice = ElevenLabs "Tal Wallenstein new version" (voice_id QnhIuM0YZgN8JJAlhzz8), model eleven_v3, via the ElevenLabs connector. Use it by default for every narration; HeyGen TTS (stutters in Hebrew) and older clones are superseded.
+- Always pass text through `python -m remix.pronounce spoken <script> --engine elevenlabs` (lexicon: AI Finance, webinar, Valenshten, סְבַב, meetup) and verify with `python -m remix.pronounce check`. Tal's ear is the final test.
+- ElevenLabs returns per-word timings: use them for captions.
+
 ## What this is
 One project that unifies three open-source video engines behind one CLI and one Gradio UI:
 - **VACE** (`ali-vilab/VACE`): edit existing videos (V2V, masked V2V, swap/reference anything).

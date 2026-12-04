@@ -34,7 +34,13 @@
         "aspect": "9:16",
         "note": "selfie, cream cardigan, vertical"
       }
-    ]
+    ],
+    "elevenlabs_voice": {
+      "id": "QnhIuM0YZgN8JJAlhzz8",
+      "name": "Tal Wallenstein new version",
+      "model": "eleven_v3",
+      "note": "DEFAULT narration voice for Tal (he + en) from 2026-12-04, per Tal. Run text through remix.pronounce spoken --engine elevenlabs first."
+    }
   },
   "roi": {
     "name": "Roei Wallenstein",
