@@ -13,6 +13,7 @@ TAIL = 1.2          # breath after the narration, before the ending
 MUSIC = 0.09        # was 0.14 in v1
 END_ANIM = 4.0      # Tal & Roei clip, Tal says "חג שמח"
 END_CARD = 2.8      # logo card
+CHAG = "chag_el.mp3"  # Tal saying "חג שמח" over the ending
 AV = 300            # avatar circle diameter (px)
 
 # Mild grades only: the clip's own Hebrew text must stay readable and on-brand.
@@ -32,6 +33,48 @@ def dur(f):
 
 def run(args):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True)
+
+
+CAP_TEXT = "captions_he.txt"   # Tal's written text (not the TTS spelling)
+CAP_FONT = os.path.join(HERE, "..", "brand", "AIFinanceSans-Bold.ttf")
+
+
+def caption_png(text, path):
+    """One caption line, white with a dark outline; Pillow+raqm handles RTL and mixed English."""
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype(CAP_FONT, 46)
+    img = Image.new("RGBA", (860, 90), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.text((430, 45), text, font=f, anchor="mm", direction="rtl", fill="white", stroke_width=5, stroke_fill=(10, 20, 50))
+    img.save(path)
+
+
+def caption_track(vo, total):
+    """Script words timed to the narration (reel.aligned_words), 3 words per caption."""
+    sys.path.insert(0, os.path.join(HERE, "..", ".."))
+    from remix.reel import aligned_words
+    from pathlib import Path
+    words = aligned_words(open(P(CAP_TEXT), encoding="utf-8").read(), Path(vo), "he")
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) == 3 or w[0][-1] in ".,!?:":
+            chunks.append(cur); cur = []
+    if cur:
+        chunks.append(cur)
+    lines, t = ["ffconcat version 1.0"], 0.0
+    blank = P("_tmp/cap_blank.png")
+    from PIL import Image
+    Image.new("RGBA", (860, 90), (0, 0, 0, 0)).save(blank)
+    for i, ch in enumerate(chunks):
+        s = LEAD + ch[0][1]
+        e = LEAD + (chunks[i + 1][0][1] if i + 1 < len(chunks) else ch[-1][2] + 0.4)
+        if s > t + 0.01:
+            lines += [f"file '{blank}'", f"duration {s - t:.3f}"]
+        f = P(f"_tmp/cap_{i:03d}.png"); caption_png(" ".join(x[0] for x in ch), f)
+        lines += [f"file '{f}'", f"duration {e - s:.3f}"]; t = e
+    lines += [f"file '{blank}'", f"duration {max(total - t, 0.1):.3f}", f"file '{blank}'"]
+    lst = P("_tmp/captions.ffconcat"); open(lst, "w").write("\n".join(lines) + "\n")
+    return lst
 
 
 def main(vo, out, avatars_json=None):
@@ -93,6 +136,15 @@ def main(vo, out, avatars_json=None):
         run([*ins, "-filter_complex", fc.rstrip(";"), "-map", f"[{last}]", "-t", f"{body:.3f}",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", v])
 
+    # 2b. Captions above the bottom name line, left of the avatar circle.
+    if os.path.exists(P(CAP_TEXT)):
+        lst = caption_track(vo, body)
+        vc = P("_tmp/base_cap.mp4")
+        run(["-i", v, "-f", "concat", "-safe", "0", "-i", lst, "-filter_complex",
+             "[1:v]format=rgba[c];[0:v][c]overlay=x=(W-860)/2-90:y=H-178:eof_action=pass[o]",
+             "-map", "[o]", "-t", f"{body:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", vc])
+        v = vc
+
     # 3. Ending: Tal & Roei clip (with "חג שמח") then the logo card, crossfaded.
     endv = P("_tmp/end.mp4")
     run(["-i", P("ending_anim.mp4"), "-loop", "1", "-t", f"{END_CARD}", "-i", P("endcard.png"),
@@ -105,7 +157,7 @@ def main(vo, out, avatars_json=None):
 
     # 4. Join, mix audio: music (looped original track) low under everything, narration,
     #    then "חג שמח" over the ending.
-    run(["-i", v, "-i", endv, "-stream_loop", "-1", "-i", P("source.mp4"), "-i", vo, "-i", P("chag_sameach.mp3"),
+    run(["-i", v, "-i", endv, "-stream_loop", "-1", "-i", P("source.mp4"), "-i", vo, "-i", P(CHAG),
          "-filter_complex",
          f"[0:v][1:v]xfade=transition=fade:duration=0.8:offset={body - 0.8:.3f},"
          f"fade=t=in:st=0:d=0.6,fade=t=out:st={total - 1.0:.3f}:d=1.0[v];"
