@@ -19,7 +19,7 @@
   responses; no paid generation or live-account verification has been performed.
 
 ## Default narration voice (Tal's instruction, 2026-12-04)
-- Tal's voice = ElevenLabs "Tal Wallenstein new version" (voice_id QnhIuM0YZgN8JJAlhzz8), model eleven_v3, via the ElevenLabs connector. Use it by default for every narration; HeyGen TTS (stutters in Hebrew) and older clones are superseded.
+- SUPERSEDED for Tal (see the two lines below): ElevenLabs "Tal Wallenstein new version" (QnhIuM0YZgN8JJAlhzz8, eleven_v3) sounded robotic to her. Default for Tal is now her HeyGen voice in both languages.
 - Always pass text through `python -m remix.pronounce spoken <script> --engine elevenlabs` (lexicon: AI Finance, webinar, Valenshten, סְבַב, meetup) and verify with `python -m remix.pronounce check`. Tal's ear is the final test.
 - ElevenLabs returns per-word timings: use them for captions.
 - HEBREW too (2026-12-04, Tal: none of the ElevenLabs videos sounded like her): HeyGen 'tal v' TTS with language he; ran the stutter detector (0 hits) and pronounce check (0.97+). Tal's ear is still the final test.
