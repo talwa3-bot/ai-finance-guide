@@ -188,7 +188,8 @@ def main(vo, out, avatars_json=None):
     run(["-i", v, "-i", endv, "-stream_loop", "-1", "-i", P("source.mp4"), "-i", vo, "-i", P(CHAG),
          "-filter_complex",
          f"[0:v][1:v]xfade=transition=fade:duration=0.8:offset={body - 0.8:.3f},"
-         f"fade=t=in:st=0:d=0.6,fade=t=out:st={total - 1.0:.3f}:d=1.0[v];"
+         f"fade=t=out:st={total - 1.0:.3f}:d=1.0[v];"  # no fade-in: first frame = Hanukkah image (thumbnail)
+
          f"[2:a]atrim=duration={total:.3f},asetpts=PTS-STARTPTS,volume={MUSIC},"
          f"afade=t=in:st=0:d=1,afade=t=out:st={total - 2:.3f}:d=2[m];"
          f"[3:a]adelay={int(LEAD * 1000)}|{int(LEAD * 1000)}[vo];"
@@ -197,6 +198,13 @@ def main(vo, out, avatars_json=None):
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", out])
+    # Cover image: a clean frame of the menorah, embedded as the video's cover and saved as JPG.
+    cover = os.path.splitext(out)[0] + "_cover.jpg"
+    run(["-ss", "1.5", "-i", P("source.mp4"), "-frames:v", "1", "-q:v", "2", cover])
+    tmpo = out + ".tmp.mp4"
+    run(["-i", out, "-i", cover, "-map", "0", "-map", "1", "-c", "copy", "-c:v:1", "mjpeg",
+         "-disposition:v:1", "attached_pic", tmpo])
+    os.replace(tmpo, out)
     print("done", out, round(total, 2), "s")
 
 
