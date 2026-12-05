@@ -1,0 +1,51 @@
+video,kind,engine,look,seconds,cost_usd,time
+01_he,test,heygen-avatar-6,76ccb27976bb42f6866c2822f4ef4773,5.4,0.5,2026-11-22 11:40
+01_he,test,avatar_iii,5df8597634f64beea7062725fb4c51a7,6.8,0.1167,2026-11-22 12:10
+01_he,render,avatar_iii,496216089094426aba575d3c1a583bef,26.4,0.45,2026-11-22 12:53
+02_he,render,avatar_iii,5df8597634f64beea7062725fb4c51a7,25.2,0.4167,2026-11-22 12:55
+03_he,render,avatar_iii,57e523aee0d64544a164fa5ffa086c3d,24.4,0.4167,2026-11-22 12:58
+04_he,render,avatar_iii,496216089094426aba575d3c1a583bef,21.4,0.3667,2026-11-22 13:01
+05_he,render,avatar_iii,5df8597634f64beea7062725fb4c51a7,27.3,0.4667,2026-11-22 13:02
+06_he,render,avatar_iii,57e523aee0d64544a164fa5ffa086c3d,24.8,0.4167,2026-11-22 13:05
+07_he,render,avatar_iii,496216089094426aba575d3c1a583bef,21.0,0.35,2026-11-22 13:07
+08_he,render,avatar_iii,5df8597634f64beea7062725fb4c51a7,21.0,0.35,2026-11-22 13:09
+02_he,test,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,3.0,0.1,2026-11-22 13:20
+02_he,render,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,23.4,1.1500,2026-11-22 13:30
+intro_he,audio,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,26.2,0.0634,2026-11-23 09:00
+intro_he,render,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,26.2,1.3000,2026-11-23 09:10
+intro_en,audio,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,26.0,0.0731,2026-11-23 09:15
+intro_en,render,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,26.0,1.2500,2026-11-23 09:25
+intro_en,audio-extension,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,58.1,0.1769,2026-11-23 10:05
+intro_en,voice-test,elevenlabs v4+v2,3 samples,30.6,0.0924,2026-11-23 11:00
+intro_en,audio-motto,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,11.4,0.0320,2026-11-23 11:20
+intro_he,audio-extension,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,76.2,0.1820,2026-11-23 11:40
+intro_en,audio-services,elevenlabs eleven_v3,aCOTFRhimzj4r2TMDgV8,41.0,0.1253,2026-11-24 10:00
+hitl_en,audio-question,elevenlabs eleven_v3,Diego bzJeEp3MF2SS8KECamtH,3.0,0.0113,2026-12-03 21:40
+hitl_en,audio-narration,heygen tts heygen-voice-1-turbo-free,tal v 273c988ba7d7431399a2c153ca6e4b6e,39.7,0.0,2026-12-03 21:45
+hitl_en,broll,higgsfield gemini_omni_flash_1_2 x3 + nano_banana_pro x1,credits 35.75 (not USD),15.0,0.0,2026-12-03 21:40
+hitl_en,render-ending,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,4.4,0.2000,2026-12-03 22:10
+hanukkah_he,audio-narration,heygen tts heygen-voice-1-turbo-free,tal v 273c988ba7d7431399a2c153ca6e4b6e,118.1,0.0,2026-12-04 13:32
+hanukkah_he,ending-animation,higgsfield seedance_2_5 omni_reference 720p,credits 28 minus 14 cashback (not USD),4.0,0.0,2026-12-04 13:40
+hanukkah_he,audio-narration-v2,heygen tts heygen-voice-1-turbo (paid; 2910 chars x $4/1M),tal v 273c988ba7d7431399a2c153ca6e4b6e,120.5,0.0116,2026-12-04 14:00
+hanukkah_he,render-avatar-insert-1,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,6.02,0.2500,2026-12-04 14:40
+hanukkah_he,render-avatar-insert-2,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,4.89,0.2000,2026-12-04 14:40
+hanukkah_he,render-avatar-insert-3,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,6.4,0.3000,2026-12-04 14:40
+hanukkah_he,render-avatar-insert-v3-1,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,6.43,0.3000,2026-12-04 15:10
+hanukkah_he,render-avatar-insert-v3-2,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,5.02,0.2000,2026-12-04 15:10
+hanukkah_he,render-avatar-insert-v3-3,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,6.90,0.3000,2026-12-04 15:10
+hanukkah_he,audio-narration-v3,elevenlabs eleven_v3 (subscription credits ~1600),Tal Wallenstein new version QnhIuM0YZgN8JJAlhzz8,127.9,0.0,2026-12-04 15:00
+short1_en,audio-narration,elevenlabs eleven_v3 (790 credits),Tal Wallenstein new version QnhIuM0YZgN8JJAlhzz8,52.5,0.1580,2026-12-04 16:00
+short2_he,audio-narration,elevenlabs eleven_v3 (609 credits),Tal Wallenstein new version QnhIuM0YZgN8JJAlhzz8,53.2,0.1218,2026-12-04 16:00
+short3_he,audio-narration,elevenlabs eleven_v3 (457 credits),Tal Wallenstein new version QnhIuM0YZgN8JJAlhzz8,40.2,0.0914,2026-12-04 16:00
+short1_en,render-avatar-open+close (6 renders in parallel; batch total $1.30 split by seconds),heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,10.8,0.4800,2026-12-04 16:10
+short2_he,render-avatar-open+close,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,9.45,0.4200,2026-12-04 16:10
+short3_he,render-avatar-open+close,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,9.3,0.4000,2026-12-04 16:10
+shorts,audio-signoff he+en,elevenlabs eleven_v3 (55 credits),Tal Wallenstein new version QnhIuM0YZgN8JJAlhzz8,5.1,0.0110,2026-12-04 16:06
+short1_en,voice-test heygen tal v 273c988b,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,7,0.30,2026-12-04 16:40
+short1_en,narration heygen tts tal v + closing avatar 2.2s,heygen-voice-1-turbo + heygen-avatar-6-turbo,273c988ba7d7431399a2c153ca6e4b6e,42,0.1000,2026-12-04 17:00
+short2_he,v2 narration heygen tts tal v (free) + open/close avatars 12.8s (4 renders batch $1.00 split by seconds),heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,12.83,0.5900,2026-12-04 17:40
+short3_he,v2 narration heygen tts tal v (free) + open/close avatars 8.8s,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,8.84,0.4100,2026-12-04 17:40
+short2_he,v3 opening avatar white-shirt look (3-render batch $0.50 split by seconds),heygen-avatar-6-turbo,5df8597634f64beea7062725fb4c51a7,4.73,0.2100,2026-12-05 10:00
+short1_en,v3 closing avatar office look (3-render batch $0.50 split by seconds),heygen-avatar-6-turbo,6e98e6141a3541f9a2ff0f09c92a4b26,2.24,0.1000,2026-12-05 10:00
+short3_he,v3 closing selfie look first try wasted: script changed for pronunciation (batch split),heygen-avatar-6-turbo,6feee717b24e4a46a1ba42976eb36d3c,4.32,0.1900,2026-12-05 10:00
+short3_he,v3 closing selfie look re-render with fixed wording,heygen-avatar-6-turbo,6feee717b24e4a46a1ba42976eb36d3c,4.3,0.2000,2026-12-05 10:30

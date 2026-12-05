@@ -1,0 +1,62 @@
+{
+ "base": "content/shorts",
+ "audio": "s1_en.mp3",
+ "script": "s1_en.txt",
+ "lang": "en",
+ "design": "headline_wall",
+ "out": "outputs/aifinance_short1_prompt_injection_en.mp4",
+ "headlines": [
+  [
+   "Normal email?",
+   "email"
+  ],
+  [
+   "Prompt injection",
+   "injection"
+  ],
+  [
+   "Hidden instruction",
+   "hidden"
+  ],
+  [
+   "Ignore your rules",
+   "ignore"
+  ],
+  [
+   "Info or order?",
+   "difference"
+  ],
+  [
+   "Like a new employee",
+   "employee"
+  ],
+  [
+   "Only needed access",
+   "needs"
+  ],
+  [
+   "Limit data out",
+   "Limit"
+  ],
+  [
+   "Human approval first",
+   "approval"
+  ],
+  [
+   "Old-school controls",
+   "Old-school"
+  ]
+ ],
+ "avatars": [
+  {
+   "file": "s1_en_avo.mp4",
+   "start": 0.0
+  },
+  {
+   "file": "s1_en_avc.mp4",
+   "start": 49.45
+  }
+ ],
+ "title": "Prompt injection",
+ "tag": "tag_en.mp3"
+}

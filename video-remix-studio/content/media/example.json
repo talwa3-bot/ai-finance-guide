@@ -1,0 +1,19 @@
+{
+  "title": "האדם מקבל את ההחלטה",
+  "design": "cinematic",
+  "higgsfield_transport": "mcp",
+  "scenes": [
+    {
+      "id": "office",
+      "kind": "broll",
+      "prompt": "A smooth tracking shot through a modern finance office, natural daylight, realistic, no readable text or logos",
+      "duration": 5,
+      "aspect_ratio": "9:16"
+    },
+    {
+      "id": "presenter",
+      "kind": "avatar",
+      "text": "הבינה המלאכותית מכינה. האדם בודק ומחליט."
+    }
+  ]
+}
