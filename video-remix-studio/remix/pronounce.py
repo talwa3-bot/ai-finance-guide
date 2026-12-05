@@ -29,10 +29,12 @@ LEXICON = {
         "איי איי": "AI",
         "ולנשטין": "Valenshten",   # Tal chose this (Latin spelling reads best in eleven_v3)
     },
+    # HeyGen 'tal v' (tested 2026-12-05 with large-v3-turbo): Latin "AI Finance" is read correctly
+    # inside Hebrew; the Hebrew spelling came out "פיזיננס"; niqqud makes it WORSE (ביקשה -> "בקישה").
+    # So: no niqqud for HeyGen, English names in Latin letters.
     "heygen": {
-        "AI Finance": "איי איי פייננס",
-        "meetup": "מיט אפ",
-        "ולנשטין": "וָלֶנְשְׁטֵין",
+        "איי איי פייננס": "AI Finance",
+        "איי איי": "AI",
     },
 }
 
@@ -49,8 +51,13 @@ def spoken(text: str, engine: str) -> str:
     return text
 
 
+STRICT = False   # True: do not fold ו/י, so "ביקשה" vs "בקשה" is reported
+
+
 def _fold(w: str) -> str:
     w = _NIQQUD.sub("", w).lower()
+    if STRICT:
+        return w
     if w in _LATIN_OK:
         return _LATIN_OK[w]
     return re.sub(r"(?<=.)[וי]", "", w.translate(_FOLD))
@@ -95,11 +102,14 @@ def main(argv=None):
     s = sub.add_parser("spoken"); s.add_argument("script"); s.add_argument("--engine", default="elevenlabs")
     c = sub.add_parser("check"); c.add_argument("audio"); c.add_argument("script")
     c.add_argument("--model", default="large-v3-turbo")
+    c.add_argument("--strict", action="store_true", help="exact spelling (catches ביקשה/בקשה)")
     a = p.parse_args(argv)
     txt = open(a.script, encoding="utf-8").read()
     if a.cmd == "spoken":
         sys.stdout.write(spoken(txt, a.engine))
     else:
+        global STRICT
+        STRICT = getattr(a, "strict", False)
         r = check(a.audio, txt, a.model)
         print("score", r["score"])
         for pr in r["problems"]:

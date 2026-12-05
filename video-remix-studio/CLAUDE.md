@@ -25,6 +25,8 @@
 - HEBREW too (2026-12-04, Tal: none of the ElevenLabs videos sounded like her): HeyGen 'tal v' TTS with language he; ran the stutter detector (0 hits) and pronounce check (0.97+). Tal's ear is still the final test.
 - ENGLISH (Tal, 2026-12-04): the ElevenLabs clone sounds robotic / Indian-accented in English. Use Tal's HeyGen voice 'tal v' (273c988ba7d7431399a2c153ca6e4b6e): audio-only via POST /v3/models/audio/tts {model heygen-voice-1-turbo, voice_id, text, language en} -> data.audio_url (costs ~nothing), avatar inserts via audio_asset_id. Tal: "this sounds like me".
 - Premium short design: `python -m remix.shorts_pro spec.json` (large framed avatar, story scenes email/checklist/chat, Hebrew RTL, word-highlight captions, animated bg). Tal rejected the flat chip designs as "generic".
+- VARIETY RULE (Tal, 2026-12-05): no two videos in a batch share the same look. Pick a different `theme` (navy / paper / ink), `design` (headline_wall / orbit / ticker) and `hero` (rounded / circle / full) per video, and rotate her avatar looks (look 3 navy blazer 4962..., white shirt 5df8..., office polo 6e98..., office selfie 6fee...; open with one, close with another).
+- HEYGEN HEBREW PRONUNCIATION (tested with whisper, Dec 2026): write "AI Finance" in Latin letters inside Hebrew text (Hebrew spelling came out "פיזיננס"); never add niqqud (it made ביקשה -> "בקישה"); rephrase risky verbs instead (ביקשה מכלי -> השתמשה בכלי). Verify every script with `python -m remix.pronounce check --strict` and the stutter detector before any paid avatar render, so wording changes never waste a render.
 
 ## What this is
 One project that unifies three open-source video engines behind one CLI and one Gradio UI:

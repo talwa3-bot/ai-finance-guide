@@ -438,3 +438,18 @@ def probe_seconds(path: Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
                           "default=nw=1:nk=1", str(path)], capture_output=True, text=True).stdout
     return float(out.strip() or 0)
+
+
+TAL_VOICE = "273c988ba7d7431399a2c153ca6e4b6e"   # 'tal v': Tal approved it as her voice (Dec 2026)
+
+
+def tts(text: str, out: str | Path, language: str = "he", voice_id: str = TAL_VOICE,
+        model: str = "heygen-voice-1-turbo") -> float:
+    """Audio-only speech (POST /v3/models/audio/tts). The text ALWAYS goes through the
+    pronunciation lexicon for HeyGen first (remix.pronounce, engine 'heygen'). Returns seconds."""
+    from .pronounce import spoken
+    r = _data(_call("POST", "/v3/models/audio/tts", {
+        "model": model, "voice_id": voice_id, "text": spoken(text, "heygen"), "language": language,
+        "output_format": {"encoding": "mp3", "sample_rate_hertz": 44100, "bitrate_bps": 192000}}))
+    urllib.request.urlretrieve(r["audio_url"], str(out))
+    return float(r.get("duration") or 0)

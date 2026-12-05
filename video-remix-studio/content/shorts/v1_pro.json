@@ -3,7 +3,7 @@
  "audio": "s1_en_hg.mp3",
  "script": "s1_en.txt",
  "lang": "en",
- "out": "outputs/aifinance_short1_prompt_injection_en_v2.mp4",
+ "out": "outputs/aifinance_short1_prompt_injection_en_v3.mp4",
  "tag": "hg_tag.mp3",
  "name": "Tal Wallenstein, CPA",
  "role": "Co-founder, AI Finance",
@@ -66,8 +66,22 @@
    "start": 0.0
   },
   {
-   "file": "s1_en_hg_avc.mp4",
+   "file": "s1_close_office.mp4",
    "start": 44.543
   }
+ ],
+ "theme": "navy",
+ "design": "headline_wall",
+ "hero": "rounded",
+ "wall_tag": "AI",
+ "wall": [
+  "Prompt injection hits AI agents",
+  "Hidden text, real orders",
+  "Who approved this export?",
+  "Least access for AI agents",
+  "Your inbox is an attack surface",
+  "Human in the loop",
+  "Old-school controls, new world",
+  "AI agents need guardrails"
  ]
 }

@@ -7,11 +7,11 @@
  "tag": "hg_tag_he.mp3",
  "audio": "s3_he_hg.mp3",
  "script": "s3_he.txt",
- "out": "outputs/aifinance_short3_context_he_v2.mp4",
+ "out": "outputs/aifinance_short3_context_he_v3.mp4",
  "headlines": [
   [
-   "זה לא שהוא התעצל",
-   "התעצל"
+   "זה לא שהוא מתעצל",
+   "מתעצל"
   ]
  ],
  "scenes": [
@@ -78,8 +78,19 @@
    "start": 0.0
   },
   {
-   "file": "hg3_close.mp4",
-   "start": 31.581
+   "file": "hg3_close_selfie.mp4",
+   "start": 32.104
   }
+ ],
+ "theme": "ink",
+ "design": "ticker",
+ "hero": "full",
+ "wall": [
+  "חלון הקשר",
+  "סגירת חודש",
+  "מידע נדחק החוצה",
+  "שיחה חדשה",
+  "סיכום מדויק",
+  "בודקים את המספרים"
  ]
 }

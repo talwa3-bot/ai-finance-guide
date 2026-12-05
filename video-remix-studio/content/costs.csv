@@ -45,3 +45,7 @@ short1_en,voice-test heygen tal v 273c988b,heygen-avatar-6-turbo,496216089094426
 short1_en,narration heygen tts tal v + closing avatar 2.2s,heygen-voice-1-turbo + heygen-avatar-6-turbo,273c988ba7d7431399a2c153ca6e4b6e,42,0.1000,2026-12-04 17:00
 short2_he,v2 narration heygen tts tal v (free) + open/close avatars 12.8s (4 renders batch $1.00 split by seconds),heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,12.83,0.5900,2026-12-04 17:40
 short3_he,v2 narration heygen tts tal v (free) + open/close avatars 8.8s,heygen-avatar-6-turbo,496216089094426aba575d3c1a583bef,8.84,0.4100,2026-12-04 17:40
+short2_he,v3 opening avatar white-shirt look (3-render batch $0.50 split by seconds),heygen-avatar-6-turbo,5df8597634f64beea7062725fb4c51a7,4.73,0.2100,2026-12-05 10:00
+short1_en,v3 closing avatar office look (3-render batch $0.50 split by seconds),heygen-avatar-6-turbo,6e98e6141a3541f9a2ff0f09c92a4b26,2.24,0.1000,2026-12-05 10:00
+short3_he,v3 closing selfie look first try wasted: script changed for pronunciation (batch split),heygen-avatar-6-turbo,6feee717b24e4a46a1ba42976eb36d3c,4.32,0.1900,2026-12-05 10:00
+short3_he,v3 closing selfie look re-render with fixed wording,heygen-avatar-6-turbo,6feee717b24e4a46a1ba42976eb36d3c,4.3,0.2000,2026-12-05 10:30
