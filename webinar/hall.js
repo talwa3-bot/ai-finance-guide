@@ -24,10 +24,10 @@ const load = (src, srgb) => {
   return t;
 };
 const uni = {
-  closed: { value: load("assets/img/hall_closed" + sfx, true) },
-  opened: { value: load("assets/img/hall_open" + sfx, true) },
-  dClosed: { value: load("assets/img/depth_closed.png") },
-  dOpen: { value: load("assets/img/depth_open.png") },
+  closed: { value: load(new URL("assets/img/hall_closed", import.meta.url).href + sfx, true) },
+  opened: { value: load(new URL("assets/img/hall_open", import.meta.url).href + sfx, true) },
+  dClosed: { value: load(new URL("assets/img/depth_closed.png", import.meta.url).href) },
+  dOpen: { value: load(new URL("assets/img/depth_open.png", import.meta.url).href) },
   open: { value: 0 },
   zoom: { value: 1 },
   glow: { value: 0 },

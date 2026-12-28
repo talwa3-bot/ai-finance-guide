@@ -404,7 +404,7 @@
     document.documentElement.classList.add("ready");
   });
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbylWoABtP_AVX_ETO1_VPiw9kUMmAWTj-R9l3GV4sSHXBWJdOdeoNS1XZedlbkUMqI8dA/exec";
-  var q = new URLSearchParams(location.search), src = q.get("src") || q.get("source") || q.get("utm_source") || "";
+  var q = new URLSearchParams(location.search), src = q.get("src") || q.get("source") || q.get("utm_source") || document.documentElement.getAttribute("data-src") || "";
   var COMMUNITIES = { "ai-finance": "AI Finance", "aifinance": "AI Finance", "legal-mind": "Legal Mind", "legalmind": "Legal Mind", "up-security": "UP Security", "upsecurity": "UP Security" };
   var known = COMMUNITIES[src.toLowerCase()] || "";
   var form = document.getElementById("form"), msg = document.getElementById("msg");
