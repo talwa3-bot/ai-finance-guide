@@ -162,6 +162,15 @@
     });
     window.dispatchEvent(new Event("resize"));
   }
+  function restTop(el) {
+    var y = el.getBoundingClientRect().top;
+    for (var e = el; e && e !== document.body; e = e.parentElement) {
+      var c = getComputedStyle(e);
+      if (c.transform !== "none") y -= new DOMMatrix(c.transform).m42 * (e.currentCSSZoom || 1);
+      if (c.translate && c.translate !== "none") y -= (parseFloat(c.translate.split(" ")[1]) || 0) * (e.currentCSSZoom || 1);
+    }
+    return y;
+  }
   function fitCopy() {
     var hc = document.querySelector(".hero-copy"), inf = document.querySelector(".hero-copy .info"), bar = document.querySelector(".bar");
     if (!hc || !inf) return;
@@ -175,18 +184,18 @@
     if (need <= room) {
       var k0 = document.querySelector(".hero-copy .kick");
       if (k0) {
-        var d0 = top - scrollY - k0.getBoundingClientRect().top;
-        if (d0 > 0) hc.style.paddingTop = P + d0 + "px";
+        var d0 = top - scrollY - restTop(k0);
+        if (d0 > 0) hc.style.setProperty("padding-top", P + d0 + "px", "important");
       }
       return;
     }
     var z = Math.max(0.72, room / need);
     hc.style.zoom = z;
-    hc.style.paddingTop = top / z + "px";
+    hc.style.setProperty("padding-top", top / z + "px", "important");
     var k = document.querySelector(".hero-copy .kick");
     if (k) {
-      var d = top - scrollY - k.getBoundingClientRect().top;
-      if (d > 0) hc.style.paddingTop = top / z + d / z + "px";
+      var d = top - scrollY - restTop(k);
+      if (d > 0) hc.style.setProperty("padding-top", top / z + d / z + "px", "important");
     }
   }
   fitCopy();
