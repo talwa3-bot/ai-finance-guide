@@ -153,7 +153,7 @@ details p{font-size:20px;padding:0 24px 22px}
   body{font-size:18px}
   .bar{padding:12px 14px}.partners{gap:16px;flex:1;justify-content:space-between}
   .bar .partners img{height:auto;width:auto;max-height:24px;min-width:0;flex:1 1 0;object-fit:contain}
-  .bar .partners img:nth-child(1){flex-grow:5.25}.bar .partners img:nth-child(2){flex-grow:4.71}.bar .partners img:nth-child(3){flex-grow:3.85}
+  .bar .partners img:nth-child(1){flex-grow:6.2}.bar .partners img:nth-child(2){flex-grow:4.71}.bar .partners img:nth-child(3){flex-grow:3.85}
   .key-sm{display:none}
   .hero{height:280svh}
   .hero-copy{inset:0;width:auto;justify-content:space-between;padding:66px 16px 16px}
