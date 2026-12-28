@@ -6,7 +6,7 @@ SRC = {'ai-privacy': '', 'w': '', 'tal': 'ai-finance', 'aifinance': 'ai-finance'
        'legalmind': 'legal-mind', 'ayala': 'up-security', 'upsecurity': 'up-security'}
 page = (R / 'webinar/index.html').read_text(encoding='utf8')
 page = re.sub(r'\b(src|href|poster)="(?=assets/|hall\.|page\.js)', r'\1="webinar/', page)
-canon = '<link rel="canonical" href="https://talwa3-bot.github.io/ai-finance-guide/webinar/">\n'
+canon = '<link rel="canonical" href="https://talwa3-bot.github.io/ai-finance-guide/ai-privacy">\n'
 for name, src in SRC.items():
     out = page.replace('</head>', canon + '</head>', 1)
     if src:
